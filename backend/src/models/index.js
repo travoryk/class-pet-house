@@ -8,6 +8,8 @@ const History = require('./History');
 const ShopItem = require('./ShopItem');
 const ExchangeRecord = require('./ExchangeRecord');
 const License = require('./License');
+const Pet = require('./Pet');
+const PetStage = require('./PetStage');
 
 // User -> Classes
 User.hasMany(Class, { foreignKey: 'user_id', as: 'classes' });
@@ -49,7 +51,12 @@ ExchangeRecord.belongsTo(Class, { foreignKey: 'class_id' });
 Student.hasMany(ExchangeRecord, { foreignKey: 'student_id', as: 'exchangeRecords' });
 ExchangeRecord.belongsTo(Student, { foreignKey: 'student_id' });
 
+// Pet -> PetStages
+Pet.hasMany(PetStage, { foreignKey: 'pet_id', as: 'stages' });
+PetStage.belongsTo(Pet, { foreignKey: 'pet_id' });
+
 module.exports = {
   sequelize, User, Class, Student, Group,
-  ScoreRule, History, ShopItem, ExchangeRecord, License
+  ScoreRule, History, ShopItem, ExchangeRecord, License,
+  Pet, PetStage
 };

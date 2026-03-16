@@ -10,7 +10,7 @@ async function start() {
 
     // 开发环境自动同步表结构，生产环境用 migration
     if (process.env.NODE_ENV !== 'production') {
-      await sequelize.sync({ alter: true });
+      await sequelize.sync();
       console.log('✅ 数据表同步完成');
     }
 

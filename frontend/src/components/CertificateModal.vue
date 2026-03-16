@@ -35,7 +35,8 @@
 
           <!-- 萌宠图区 -->
           <div class="relative z-10 flex-1 flex flex-col items-center justify-center min-h-0">
-            <img :src="petImageUrl" alt="pet" class="w-28 h-28 sm:w-48 sm:h-48 md:w-56 md:h-56 object-contain drop-shadow-xl" />
+            <PetModel3D v-if="student.pet_type === 'white-cat'" model-url="/models/galaxy-s22-ultra-burgundy-viewer.glb" class="w-28 h-28 sm:w-48 sm:h-48 md:w-56 md:h-56" />
+            <img v-else :src="petImageUrl" alt="pet" class="w-28 h-28 sm:w-48 sm:h-48 md:w-56 md:h-56 object-contain drop-shadow-xl" />
             <!-- 名字铭牌 -->
             <div class="mt-1.5 sm:mt-4 bg-white/90 backdrop-blur-sm px-3 py-1 sm:px-8 sm:py-2 rounded-full border-2 border-pink-100 shadow-sm print:border-4 print:mt-8">
                <span class="text-[9px] sm:text-sm text-slate-500 font-medium print:text-2xl">守护兽名字:</span>
@@ -73,8 +74,9 @@
 <script setup>
 import { computed, ref, onMounted } from 'vue'
 import { toPng } from 'html-to-image'
-import { PETS, getPetImageUrl } from '../utils/pets'
+import { usePetStore } from '../stores/pet'
 import Dialog from '../utils/dialog'
+import PetModel3D from './PetModel3D.vue'
 
 const props = defineProps({
   show: Boolean,
@@ -85,6 +87,12 @@ const props = defineProps({
 const emit = defineEmits(['close'])
 const certRef = ref(null)
 const generating = ref(false)
+const petStore = usePetStore()
+
+// 组件挂载时获取宠物数据
+onMounted(() => {
+  petStore.fetchPets()
+})
 
 const close = () => {
   emit('close')
@@ -133,9 +141,9 @@ const petStage = computed(() => {
 
 const petImageUrl = computed(() => {
   if (!props.student || !props.student.pet_type) return ''
-  const pet = PETS.find(p => p.id === props.student.pet_type)
+  const pet = petStore.getPetById(props.student.pet_type)
   if (!pet) return ''
-  return getPetImageUrl(pet.folder, petStage.value)
+  return petStore.getPetImageUrl(pet.id, petStage.value - 1)
 })
 </script>
 

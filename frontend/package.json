@@ -9,6 +9,7 @@
     "preview": "vite preview"
   },
   "dependencies": {
+    "@react-three/fiber": "^9.5.0",
     "@tailwindcss/vite": "^4.2.1",
     "axios": "^1.13.5",
     "canvas-confetti": "^1.9.4",
@@ -16,6 +17,7 @@
     "pinia": "^3.0.4",
     "pinyin-pro": "^3.28.0",
     "tailwindcss": "^4.2.1",
+    "three": "^0.183.2",
     "vue": "^3.5.25",
     "vue-router": "^4.6.4",
     "vuedraggable": "^4.1.0"

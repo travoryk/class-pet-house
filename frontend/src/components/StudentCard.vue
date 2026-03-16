@@ -42,7 +42,13 @@
         <img :src="eggImage" alt="宠物蛋" class="w-full h-full object-contain p-1 sm:p-2" />
       </div>
       <div v-else class="relative w-full h-full flex justify-center items-center animate-float-idle">
-        <img v-if="petImageUrl" :src="petImageUrl" :alt="student.pet_name || '宠物'"
+        <!-- 3D 模型宠物使用 PetModel3D 组件 -->
+        <PetModel3D 
+          v-if="petStore.has3DModel(student.pet_type, petStage - 1)" 
+          :model-url="petStore.getPetModelUrl(student.pet_type, petStage - 1)" 
+          class="w-full h-full" 
+        />
+        <img v-else-if="petImageUrl" :src="petImageUrl" :alt="student.pet_name || '宠物'"
           class="max-w-[90%] max-h-[90%] object-contain transition-transform duration-500 drop-shadow-md"
           :class="{ 'animate-bounce': justScored }"
           :style="{ transform: `scale(${petScale})` }" />
@@ -107,11 +113,12 @@
 </template>
 
 <script setup>
-import { computed, ref, watch } from 'vue'
-import { PETS, getPetImageUrl } from '../utils/pets'
+import { computed, ref, watch, onMounted } from 'vue'
+import { usePetStore } from '../stores/pet'
 import OdometerNumber from './OdometerNumber.vue'
 import { useClassStore } from '../stores/class'
 import eggImage from '../assets/egg.svg'
+import PetModel3D from './PetModel3D.vue'
 
 const props = defineProps({
   student: Object,
@@ -182,9 +189,9 @@ const levelDotColor = computed(() => {
 });
 
 const petImageUrl = computed(() => {
-  const pet = PETS.find(p => p.id === props.student.pet_type)
+  const pet = petStore.getPetById(props.student.pet_type)
   if (!pet) return ''
-  return getPetImageUrl(pet.folder, petStage.value)
+  return petStore.getPetImageUrl(pet.id, petStage.value - 1)
 })
 
 const petScale = computed(() => {
@@ -192,6 +199,13 @@ const petScale = computed(() => {
 })
 
 const classStore = useClassStore()
+const petStore = usePetStore()
+
+// 组件挂载时获取宠物数据
+onMounted(() => {
+  petStore.fetchPets()
+})
+
 const groupName = computed(() => {
   if (!props.student.group_id) return ''
   const g = classStore.groups.find(g => g.id === props.student.group_id)

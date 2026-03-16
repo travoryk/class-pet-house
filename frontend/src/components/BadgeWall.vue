@@ -9,7 +9,8 @@
       <div v-if="badges.length" class="grid grid-cols-4 gap-3">
         <div v-for="(badge, i) in badges" :key="i"
           class="flex flex-col items-center p-2 rounded-xl bg-yellow-50 border border-yellow-200">
-          <img :src="getBadgeImage(badge)" class="w-12 h-12 object-contain" />
+          <PetModel3D v-if="badge.pet_type === 'white-cat'" model-url="/models/galaxy-s22-ultra-burgundy-viewer.glb" class="w-12 h-12" />
+          <img v-else :src="getBadgeImage(badge)" class="w-12 h-12 object-contain" />
           <span class="text-xs text-gray-600 mt-1">{{ getPetName(badge.pet_type) }}</span>
           <span v-if="badge.pet_name" class="text-xs text-gray-400">{{ badge.pet_name }}</span>
         </div>
@@ -24,30 +25,38 @@
 </template>
 
 <script setup>
-import { computed } from 'vue'
+import { computed, onMounted } from 'vue'
 import { useEscClose } from '../composables/useEscClose'
-import { PETS, getPetImageUrl } from '../utils/pets'
+import { usePetStore } from '../stores/pet'
+import PetModel3D from './PetModel3D.vue'
 
 const props = defineProps({ student: Object })
 const emit = defineEmits(['close'])
 useEscClose(emit)
 
+const petStore = usePetStore()
+
+// 组件挂载时获取宠物数据
+onMounted(() => {
+  petStore.fetchPets()
+})
+
 const petImageUrl = computed(() => {
   if (!props.student || !props.student.pet_type) return ''
-  const pet = PETS.find(p => p.id === props.student.pet_type)
-  return pet ? getPetImageUrl(pet.folder, 10) : ''
+  const pet = petStore.getPetById(props.student.pet_type)
+  return pet ? petStore.getPetImageUrl(pet.id, 9) : ''
 })
 
 const badges = computed(() => props.student.badges || [])
 
 function getPetName(petType) {
-  const pet = PETS.find(p => p.id === petType)
+  const pet = petStore.getPetById(petType)
   return pet ? pet.name : '未知'
 }
 
 function getBadgeImage(badge) {
-  const pet = PETS.find(p => p.id === badge.pet_type)
+  const pet = petStore.getPetById(badge.pet_type)
   if (!pet) return ''
-  return getPetImageUrl(pet.folder, 10)
+  return petStore.getPetImageUrl(pet.id, 9)
 }
 </script>

@@ -21,8 +21,14 @@
         <div v-if="selectedPet" class="h-full flex flex-col min-h-0">
           <!-- Image area: Flex-1 takes remaining space and shrinks, min-h-0 prevents it from pushing container beyond height -->
           <div class="flex-1 min-h-0 flex items-center justify-center p-2 sm:p-4 shrink">
-            <div class="relative w-full h-full bg-sky-50 rounded-2xl flex items-center justify-center p-4">
-              <img :src="getPetImageUrl(selectedPet.folder, 1)" class="max-w-full max-h-full w-auto h-auto object-contain drop-shadow-2xl" />
+            <div class="relative w-full h-full bg-sky-50 rounded-2xl flex items-center justify-center p-4 overflow-hidden">
+              <!-- 白猫使用 3D 模型 -->
+              <PetModel3D 
+                v-if="selectedPet.id === 'white-cat'" 
+                model-url="/models/galaxy-s22-ultra-burgundy-viewer.glb" 
+                class="w-full h-full" 
+              />
+              <img v-else :src="petStore.getPetImageUrl(selectedPet.id, 0)" class="max-w-full max-h-full w-auto h-auto object-contain drop-shadow-2xl" />
             </div>
           </div>
           
@@ -59,11 +65,17 @@
             
             <!-- Index Badge -->
             <div class="absolute top-0 left-0 bg-slate-100 text-slate-400 text-[10px] font-black px-1.5 py-0.5 rounded-br-lg z-10 group-hover:bg-purple-100 group-hover:text-purple-600 transition-colors">
-              NO.{{ pets.indexOf(pet) + 1 }}
+              NO.{{ petStore.pets.indexOf(pet) + 1 }}
             </div>
 
             <div class="w-16 h-16 sm:w-20 sm:h-20 mx-auto my-2 p-1 sm:p-2 bg-gradient-to-br from-white to-sky-50 rounded-xl relative overflow-hidden flex items-center justify-center mt-3">
-              <img :src="getPetImageUrl(pet.folder, 1)" :alt="pet.name" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300" />
+              <!-- 3D 模型宠物使用 PetModel3D 组件 -->
+              <PetModel3D 
+                v-if="petStore.has3DModel(pet.id, 0)" 
+                :model-url="petStore.getPetModelUrl(pet.id, 0)" 
+                class="w-full h-full" 
+              />
+              <img v-else :src="petStore.getPetImageUrl(pet.id, 0)" :alt="pet.name" class="w-full h-full object-contain group-hover:scale-110 transition-transform duration-300" />
             </div>
             <span class="text-xs sm:text-sm font-bold text-slate-600 mt-1">{{ pet.name }}</span>
           </button>
@@ -85,21 +97,29 @@
 <script setup>
 import { ref, computed, onMounted } from 'vue'
 import { useEscClose } from '../composables/useEscClose'
-import { PETS, getPetImageUrl } from '../utils/pets'
+import { usePetStore } from '../stores/pet'
 import api from '../utils/api'
 import Dialog from '../utils/dialog'
+import PetModel3D from './PetModel3D.vue'
 
 const props = defineProps({ student: Object })
 const emit = defineEmits(['close', 'selected'])
 useEscClose(emit)
-const pets = PETS
+
+const petStore = usePetStore()
+const pets = computed(() => petStore.activePets)
 const selectedPet = ref(null)
 const petName = ref('')
 const searchQuery = ref('')
 
 const filteredPets = computed(() => {
-  if (!searchQuery.value.trim()) return pets
-  return pets.filter(p => p.name.includes(searchQuery.value.trim()))
+  if (!searchQuery.value.trim()) return pets.value
+  return pets.value.filter(p => p.name.includes(searchQuery.value.trim()))
+})
+
+// 组件挂载时获取宠物数据
+onMounted(() => {
+  petStore.fetchPets()
 })
 
 // 提取中文姓氏

@@ -23,10 +23,21 @@ app.use('/api/auth/register', authLimiter);
 app.use('/api/auth/login', authLimiter);
 app.use('/api/auth/reset-password', authLimiter);
 
-// 静态文件（宠物图片）
-const petImagesStatic = express.static(path.join(__dirname, '../../assets/pets'));
+// 静态文件（宠物图片）- 使用项目根目录下的 assets/pets
+// 从 backend/src/app.js 出发，向上两级到项目根目录
+const projectRoot = path.resolve(__dirname, '../..');
+const petsAssetsPath = path.join(projectRoot, 'assets', 'pets');
+console.log('宠物图片目录:', petsAssetsPath);
+console.log('目录是否存在:', require('fs').existsSync(petsAssetsPath));
+
+const petImagesStatic = express.static(petsAssetsPath);
 app.use('/pet-images', petImagesStatic);
 app.use('/动物图片', petImagesStatic);
+
+// 静态文件（3D模型）
+const modelsPath = path.join(projectRoot, 'assets', 'models');
+const modelsStatic = express.static(modelsPath);
+app.use('/models', modelsStatic);
 
 // API 路由
 const authRoutes = require('./routes/auth');
@@ -41,6 +52,7 @@ const adminRoutes = require('./routes/admin');
 const { router: syncRouter } = require('./routes/sync');
 const aiRoutes = require('./routes/ai');
 const publicRoutes = require('./routes/public');
+const petRoutes = require('./routes/pets');
 
 app.use('/api/auth', authRoutes);
 app.use('/api/classes', classRoutes);
@@ -54,6 +66,7 @@ app.use('/api/admin', adminRoutes);
 app.use('/api/sync', syncRouter);
 app.use('/api/ai', aiRoutes);
 app.use('/api/public', publicRoutes);
+app.use('/api/pets', petRoutes);
 
 // 健康检查
 app.get('/api/health', (req, res) => {

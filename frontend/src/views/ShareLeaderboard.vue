@@ -49,7 +49,8 @@
           <div class="relative ml-2 h-12 w-12 shrink-0 sm:ml-4 sm:h-16 sm:w-16">
             <div v-if="student.rank < 3" class="absolute inset-0 rounded-full animate-ping opacity-20"
                  :class="{'bg-yellow-400': student.rank===0, 'bg-slate-400': student.rank===1, 'bg-orange-400': student.rank===2}"></div>
-            <img v-if="student.pet_type" :src="getImageUrl(student.pet_type, student.food_count)" class="w-full h-full object-contain relative z-10 drop-shadow-sm hover:scale-110 transition-transform duration-300 origin-bottom" />
+            <PetModel3D v-if="student.pet_type === 'white-cat'" model-url="/models/galaxy-s22-ultra-burgundy-viewer.glb" class="w-full h-full relative z-10" />
+            <img v-else-if="student.pet_type" :src="getImageUrl(student.pet_type, student.food_count)" class="w-full h-full object-contain relative z-10 drop-shadow-sm hover:scale-110 transition-transform duration-300 origin-bottom" />
             <div v-else class="w-full h-full rounded-2xl bg-slate-100 flex items-center justify-center font-black text-slate-400 text-xl border border-slate-200 relative z-10">
               {{ student.name.charAt(0) }}
             </div>
@@ -89,6 +90,7 @@ import { ref, onMounted, computed } from 'vue'
 import { useRoute } from 'vue-router'
 import api from '../utils/api'
 import { PETS, getPetImageUrl } from '../utils/pets'
+import PetModel3D from '../components/PetModel3D.vue'
 
 const props = defineProps({
   classInfo: Object,

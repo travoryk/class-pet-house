@@ -10,7 +10,8 @@
           {{ currentName }}
         </div>
         <div v-else-if="result" class="animate-bounce-in">
-          <img v-if="result.pet_type" :src="petImageUrl"
+          <PetModel3D v-if="result.pet_type === 'white-cat'" model-url="/models/galaxy-s22-ultra-burgundy-viewer.glb" class="w-20 h-20 mx-auto mb-2" />
+          <img v-else-if="result.pet_type" :src="petImageUrl"
             class="w-20 h-20 mx-auto object-contain mb-2" />
           <p class="text-3xl font-bold text-theme">{{ result.name }}</p>
           <p v-if="result.pet_name" class="text-sm text-gray-400 mt-1">
@@ -57,21 +58,28 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useClassStore } from '../stores/class'
+import { usePetStore } from '../stores/pet'
 import { useEscClose } from '../composables/useEscClose'
-import { PETS, getPetImageUrl } from '../utils/pets'
+import PetModel3D from './PetModel3D.vue'
 
 const emit = defineEmits(['close'])
 useEscClose(emit)
 
 const classStore = useClassStore()
+const petStore = usePetStore()
 const rolling = ref(false)
 const result = ref(null)
 const currentName = ref('')
 const excludePicked = ref(true)
 const showEffect = ref(true)
 const pickedList = ref([])
+
+// 组件挂载时获取宠物数据
+onMounted(() => {
+  petStore.fetchPets()
+})
 
 const available = computed(() => {
   if (!excludePicked.value) return classStore.students
@@ -81,8 +89,8 @@ const available = computed(() => {
 
 const petImageUrl = computed(() => {
   if (!result.value || !result.value.pet_type) return ''
-  const pet = PETS.find(p => p.id === result.value.pet_type)
-  return pet ? getPetImageUrl(pet.folder, 1) : ''
+  const pet = petStore.getPetById(result.value.pet_type)
+  return pet ? petStore.getPetImageUrl(pet.id, 0) : ''
 })
 
 function startRoll() {

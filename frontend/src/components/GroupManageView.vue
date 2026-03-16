@@ -99,7 +99,8 @@
               <div :data-id="element.id" class="student-token bg-white group/student hover:bg-slate-50 w-full rounded border border-slate-100/40 shadow-[0_1px_2px_rgba(0,0,0,0.02)]">
                 <div class="flex items-center gap-1.5 w-full px-1.5 py-1">
                   <div class="w-6 h-6 shrink-0 rounded-full bg-slate-50 flex items-center justify-center overflow-hidden border border-slate-100">
-                    <img v-if="element.pet_type" :src="getPetImage(element)" class="w-5 h-5 object-contain" />
+                    <PetModel3D v-if="element.pet_type === 'white-cat'" model-url="/models/galaxy-s22-ultra-burgundy-viewer.glb" class="w-5 h-5" />
+                    <img v-else-if="element.pet_type" :src="getPetImage(element)" class="w-5 h-5 object-contain" />
                     <span v-else class="text-[10px] font-bold text-slate-400">{{ element.name ? element.name.charAt(0) : '' }}</span>
                   </div>
                   <div class="flex-1 min-w-0">
@@ -148,7 +149,8 @@
             <div :data-id="element.id" class="student-token-dock bg-white group/student hover:bg-slate-50 shrink-0 rounded border border-slate-100">
               <div class="flex flex-col items-center gap-0.5 w-[52px] sm:w-[58px] py-1 px-0.5">
                 <div class="w-8 h-8 shrink-0 rounded-full bg-slate-50 flex items-center justify-center overflow-hidden border border-slate-50">
-                  <img v-if="element.pet_type" :src="getPetImage(element)" class="w-6 h-6 object-contain" />
+                  <PetModel3D v-if="element.pet_type === 'white-cat'" model-url="/models/galaxy-s22-ultra-burgundy-viewer.glb" class="w-6 h-6" />
+                  <img v-else-if="element.pet_type" :src="getPetImage(element)" class="w-6 h-6 object-contain" />
                   <span v-else class="text-xs font-bold text-slate-400">{{ element.name ? element.name.charAt(0) : '' }}</span>
                 </div>
                 <div class="w-full text-center px-0.5">
@@ -167,12 +169,14 @@
 import { ref, computed, watch, nextTick, onMounted } from 'vue'
 import draggable from 'vuedraggable'
 import { useClassStore } from '../stores/class.js'
-import { PETS, getPetImageUrl } from '../utils/pets.js'
+import { usePetStore } from '../stores/pet'
 import api from '../utils/api.js'
 import Dialog from '../utils/dialog'
+import PetModel3D from './PetModel3D.vue'
 
 const emit = defineEmits(['close'])
 const classStore = useClassStore()
+const petStore = usePetStore()
 
 const showAddGroup = ref(false)
 const newGroupName = ref('')
@@ -208,18 +212,19 @@ function rebuildLists() {
 
 onMounted(() => {
   rebuildLists()
+  petStore.fetchPets()
 })
 
 const getPetImage = (student) => {
   if (!student || !student.pet_type) return ''
-  const pet = PETS.find(p => p.id === student.pet_type)
+  const pet = petStore.getPetById(student.pet_type)
   if (!pet) return ''
   const stages = classStore.currentClass?.growthConfig?.stages || [0,5,10,20,30,45,60,75,90,100]
   let stage = 1
   for (let i = stages.length - 1; i >= 0; i--) {
     if (student.food_count >= stages[i]) { stage = i + 1; break }
   }
-  return getPetImageUrl(pet.folder, stage)
+  return petStore.getPetImageUrl(pet.id, stage - 1)
 }
 
 // Watch for store changes to keep local lists synced

@@ -1,18 +1,14 @@
 const { Sequelize } = require('sequelize');
+const path = require('path');
 require('dotenv').config();
 
-const sequelize = new Sequelize(
-  process.env.DB_NAME || 'class_pet_house',
-  process.env.DB_USER || 'root',
-  process.env.DB_PASSWORD || '',
-  {
-    host: process.env.DB_HOST || 'localhost',
-    port: process.env.DB_PORT || 3306,
-    dialect: 'mysql',
-    logging: process.env.NODE_ENV === 'development' ? console.log : false,
-    pool: { max: 10, min: 0, acquire: 30000, idle: 10000 },
-    define: { timestamps: true, underscored: true }
-  }
-);
+// 使用 SQLite 数据库
+const sequelize = new Sequelize({
+  dialect: 'sqlite',
+  storage: path.join(__dirname, '../../class_pets.db'),
+  logging: process.env.NODE_ENV === 'development' ? console.log : false,
+  pool: { max: 10, min: 0, acquire: 30000, idle: 10000 },
+  define: { timestamps: true, underscored: true }
+});
 
 module.exports = sequelize;

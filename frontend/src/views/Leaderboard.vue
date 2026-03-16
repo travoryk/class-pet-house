@@ -32,7 +32,8 @@
         
         <!-- Pet Image Squircle -->
         <div class="w-10 h-10 sm:w-14 sm:h-14 shrink-0 bg-slate-50/80 rounded-xl sm:rounded-[1.2rem] flex items-center justify-center overflow-hidden border border-slate-100/50 group-hover:scale-110 transition-transform duration-300">
-          <img v-if="s.pet_type" :src="getPetImage(s)" class="w-8 h-8 sm:w-12 sm:h-12 object-contain animate-float-idle" />
+          <PetModel3D v-if="s.pet_type === 'white-cat'" model-url="/models/galaxy-s22-ultra-burgundy-viewer.glb" class="w-full h-full" />
+          <img v-else-if="s.pet_type" :src="getPetImage(s)" class="w-8 h-8 sm:w-12 sm:h-12 object-contain animate-float-idle" />
           <span v-else class="text-xl sm:text-2xl">🥚</span>
         </div>
         
@@ -52,12 +53,19 @@
 </template>
 
 <script setup>
-import { computed, watch, ref } from 'vue'
+import { computed, watch, ref, onMounted } from 'vue'
 import { useClassStore } from '../stores/class.js'
-import { PETS, getPetImageUrl } from '../utils/pets.js'
+import { usePetStore } from '../stores/pet.js'
+import PetModel3D from '../components/PetModel3D.vue'
 
 const classStore = useClassStore()
+const petStore = usePetStore()
 const rankBy = ref('food')
+
+// 组件挂载时获取宠物数据
+onMounted(() => {
+  petStore.fetchPets()
+})
 
 const rankedStudents = computed(() => {
   const list = [...classStore.students]
@@ -71,13 +79,13 @@ const rankedStudents = computed(() => {
 
 function getPetImage(s) {
   if (!s || !s.pet_type) return ''
-  const pet = PETS.find(p => p.id === s.pet_type)
+  const pet = petStore.getPetById(s.pet_type)
   if (!pet) return ''
   const stages = classStore.currentClass?.growthConfig?.stages || [0,5,10,20,30,45,60,75,90,100]
   let stage = 1
   for (let i = stages.length - 1; i >= 0; i--) {
     if (s.food_count >= stages[i]) { stage = i + 1; break }
   }
-  return getPetImageUrl(pet.folder, stage)
+  return petStore.getPetImageUrl(pet.id, stage - 1)
 }
 </script>

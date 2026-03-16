@@ -15,7 +15,8 @@
       </p>
 
       <!-- 宠物图片 -->
-      <img v-if="petImage" :src="petImage"
+      <PetModel3D v-if="student.pet_type === 'white-cat'" model-url="/models/galaxy-s22-ultra-burgundy-viewer.glb" class="w-24 h-24 sm:w-32 sm:h-32 mx-auto mb-4" />
+      <img v-else-if="petImageUrl" :src="petImageUrl"
         class="w-24 h-24 sm:w-32 sm:h-32 mx-auto object-contain animate-float mb-4" />
 
       <button @click="handleGraduate" :disabled="loading"
@@ -28,23 +29,30 @@
 </template>
 
 <script setup>
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useClassStore } from '../stores/class'
+import { usePetStore } from '../stores/pet'
 import { useEscClose } from '../composables/useEscClose'
-import { PETS, getPetImageUrl } from '../utils/pets'
 import api from '../utils/api'
 import Dialog from '../utils/dialog'
+import PetModel3D from './PetModel3D.vue'
 
 const props = defineProps({ student: Object })
 const emit = defineEmits(['close', 'graduated'])
 useEscClose(emit)
 const classStore = useClassStore()
+const petStore = usePetStore()
 const loading = ref(false)
+
+// 组件挂载时获取宠物数据
+onMounted(() => {
+  petStore.fetchPets()
+})
 
 const petImageUrl = computed(() => {
   if (!props.student || !props.student.pet_type) return ''
-  const pet = PETS.find(p => p.id === props.student.pet_type)
-  return pet ? getPetImageUrl(pet.folder, 10) : ''
+  const pet = petStore.getPetById(props.student.pet_type)
+  return pet ? petStore.getPetImageUrl(pet.id, 9) : ''
 })
 
 async function handleGraduate() {
